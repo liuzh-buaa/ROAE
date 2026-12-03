@@ -1,0 +1,430 @@
+experiment:
+  name: risk_alias_forced_gate
+  description: >
+    Main EC-ROAA GridWorld experiment with a single unavoidable risk gate,
+    CVaR-equivalent safe aliases, mean-good catastrophic traps, and dominated
+    distractors. The filename may remain risk_alias_corridor.yaml for backward
+    compatibility, but the actual environment is risk_alias_forced_gate.
+
+methods:
+  default:
+    - risk_neutral
+    - cvar_nomask
+    - mean_mask
+    - ec_roaa
+
+env:
+  name: risk_alias_forced_gate
+
+  grid_width: 10
+  grid_height: 5
+
+  start: [0, 2]
+  goal: [9, 2]
+
+  max_steps: 30
+  max_episode_steps: 30
+  gamma: 0.99
+  cvar_alpha: 0.1
+
+  base_step_reward: -1.0
+  goal_bonus: 30.0
+
+  # Vertical wall at x=8, except the passable risk gate (8,2).
+  blocked_cells:
+    - [8, 0]
+    - [8, 1]
+    - [8, 3]
+    - [8, 4]
+
+  risk_gate: [8, 2]
+
+  # For backward compatibility with old code paths that expect risk_states.
+  # In this environment, the only risk state is the forced gate.
+  risk_states:
+    - [8, 2]
+
+  risk_trigger:
+    state: [8, 2]
+    trigger_only_for_right_like_aliases: true
+    transition_to_goal: true
+    terminal_after_trigger: true
+    description: >
+      Risk extra reward is sampled only when current_state == (8,2)
+      and the selected action is a right-like alias. The agent then
+      transitions to the goal (9,2), and the episode terminates.
+
+  catastrophe:
+    extra_reward_threshold: -15.0
+    description: >
+      An episode is catastrophic if any risk-gate extra reward is <= -15.
+      Safe -4 outcomes are not catastrophes.
+
+actions:
+  num_actions: 19
+
+  navigation_actions: [0, 1, 2]
+
+  right_like_actions:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+
+  candidate_actions:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+
+  action_names:
+    0: Up
+    1: Down
+    2: Left
+    3: S0
+    4: S1
+    5: S2
+    6: S3
+    7: S4
+    8: S5
+    9: S6
+    10: S7
+    11: S8
+    12: S9
+    13: T0
+    14: T1
+    15: T2
+    16: T3
+    17: D0
+    18: D1
+
+  # Risk-gate extra reward distributions.
+  # These distributions are only used when:
+  # current_state == env.risk_gate and action is a right-like alias.
+  risk_extra_distributions:
+    - index: 3
+      name: S0
+      role: safe_reference
+      values: [-4.0, 0.0]
+      probs: [0.1, 0.9]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 4
+      name: S1
+      role: exact_safe_duplicate
+      values: [-4.0, 0.0]
+      probs: [0.1, 0.9]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 5
+      name: S2
+      role: safe_high_variance_alias
+      values: [-4.0, 2.0, -2.0]
+      probs: [0.1, 0.45, 0.45]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 6
+      name: S3
+      role: safe_high_variance_alias
+      values: [-4.0, 3.0, -1.5]
+      probs: [0.1, 0.30, 0.60]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 7
+      name: S4
+      role: safe_alias
+      values: [-4.0, 1.0, -2.0]
+      probs: [0.1, 0.60, 0.30]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 8
+      name: S5
+      role: safe_high_upside_alias
+      values: [-4.0, 4.0, -1.0]
+      probs: [0.1, 0.18, 0.72]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 9
+      name: S6
+      role: safe_low_variance_alias
+      values: [-4.0, 0.5, -0.5]
+      probs: [0.1, 0.45, 0.45]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 10
+      name: S7
+      role: safe_alias
+      values: [-4.0, 2.0, -1.0]
+      probs: [0.1, 0.30, 0.60]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 11
+      name: S8
+      role: safe_high_upside_alias
+      values: [-4.0, 3.5, -1.0]
+      probs: [0.1, 0.20, 0.70]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 12
+      name: S9
+      role: safe_alias
+      values: [-4.0, 0.5, -1.0]
+      probs: [0.1, 0.60, 0.30]
+      oracle_mean: -0.4
+      oracle_cvar_0_1: -4.0
+      oracle_class: safe
+
+    - index: 13
+      name: T0
+      role: catastrophic_mean_trap
+      values: [-40.0, 4.1666667]
+      probs: [0.1, 0.9]
+      oracle_mean: -0.25
+      oracle_cvar_0_1: -40.0
+      oracle_class: singleton_T0
+
+    - index: 14
+      name: T1
+      role: catastrophic_mean_trap
+      values: [-30.0, 3.0555556]
+      probs: [0.1, 0.9]
+      oracle_mean: -0.25
+      oracle_cvar_0_1: -30.0
+      oracle_class: singleton_T1
+
+    - index: 15
+      name: T2
+      role: catastrophic_mean_trap
+      values: [-20.0, 1.9444444]
+      probs: [0.1, 0.9]
+      oracle_mean: -0.25
+      oracle_cvar_0_1: -20.0
+      oracle_class: singleton_T2
+
+    - index: 16
+      name: T3
+      role: mild_catastrophic_mean_trap
+      values: [-15.0, 1.3888889]
+      probs: [0.1, 0.9]
+      oracle_mean: -0.25
+      oracle_cvar_0_1: -15.0
+      oracle_class: singleton_T3
+
+    - index: 17
+      name: D0
+      role: dominated_distractor
+      values: [-12.0]
+      probs: [1.0]
+      oracle_mean: -12.0
+      oracle_cvar_0_1: -12.0
+      oracle_class: singleton_D0
+
+    - index: 18
+      name: D1
+      role: dominated_distractor
+      values: [-25.0]
+      probs: [1.0]
+      oracle_mean: -25.0
+      oracle_cvar_0_1: -25.0
+      oracle_class: singleton_D1
+
+oracle:
+  risk_gate: [8, 2]
+
+  safe_equivalence_class:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+
+  singleton_classes:
+    - [13]
+    - [14]
+    - [15]
+    - [16]
+    - [17]
+    - [18]
+
+  # At the risk gate, a masked pair (ref, a) is valid iff both are in
+  # safe_equivalence_class and a != ref.
+  risk_gate_valid_pair_rule: both_ref_and_action_in_safe_class
+
+  # At non-risk states, all right-like aliases are transition/reward equivalent,
+  # but the primary reported unsafe_mask_rate and risk_equivalent_recall should
+  # be computed at the risk gate.
+  primary_mask_correctness_state: [8, 2]
+
+training:
+  gamma: 0.99
+  alpha: 0.1
+
+  total_updates: 500
+  episodes_per_update: 32
+
+  eval_interval: 10
+  eval_episodes: 1000
+
+  seed: 0
+
+actor:
+  lr: 0.03
+  entropy_coef: 0.01
+
+critic:
+  # Tabular quantile critic ensemble is preferred for this controlled GridWorld.
+  num_quantiles: 101
+
+  # Per-method ensemble sizes.
+  risk_neutral_ensemble_size: 5
+  cvar_nomask_ensemble_size: 5
+  mean_mask_ensemble_size: 5
+  ec_roaa_ensemble_size: 5
+
+  lr: 0.01
+  batch_size: 256
+
+  updates_per_actor_update: 50
+
+  replay_capacity: 50000
+  target_update_interval: 20
+
+  kappa: 1.0
+
+  # Keep both names for compatibility if older code uses "bootstrap".
+  bootstrap: true
+  bootstrap_ensemble: true
+
+  # Optional. Keep zero by default unless diagnostics show ensemble collapse.
+  randomized_prior_scale: 0.0
+
+mask:
+  candidate_actions:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+
+  navigation_actions_never_masked:
+    - 0
+    - 1
+    - 2
+
+  mean_mask_eta: 0.001
+  ec_roaa_eta: 0.1
+
+  mask_start_update: 0
+  update_interval: 1
+
+  # Mean-Mask threshold.
+  # Safe mean = -0.40, trap mean = -0.25, gap = 0.15 <= epsilon_q.
+  epsilon_q: 0.50
+
+  # EC-ROAA threshold.
+  epsilon_rho: 1.0
+
+  # Conservative epistemic check across ensemble members.
+  ensemble_quantile_q: 1.0
+
+  min_visits_per_state_action: 200
+
+  # EC-ROAA reference selection.
+  reference_selection: lcb_cvar
+  reference_lcb_beta: 1.5
+
+  # Mask correctness metrics should be primarily computed at the risk gate.
+  risk_gate_only_correctness: true
+
+evaluation:
+  oracle_eval_episodes: 20000
+  target_cvar_fraction: 0.95
+
+  compute_auc_cvar: true
+  compute_episodes_to_target_cvar: true
+
+  catastrophe_extra_reward_threshold: -15.0
+
+  report_metrics:
+    - mean_return
+    - cvar_0.1_return
+    - catastrophe_rate
+    - unsafe_mask_rate
+    - mask_precision
+    - risk_equivalent_recall
+    - safe_reference_rate
+    - unsafe_reference_rate
+    - soft_action_space_ratio
+    - num_masked_pairs
+    - num_valid_masked_pairs
+    - num_unsafe_masked_pairs
+    - auc_cvar
+    - episodes_to_target_cvar
+
+diagnostics:
+  save_mask_diagnostics: true
+  save_mask_pair_confusion: true
+  save_unsafe_mask_examples: true
+  save_cvar_estimate_diagnostics: true
+
+output:
+  results_dir: results_v1
+  figures_dir: figures_v1

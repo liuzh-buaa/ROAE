@@ -1,0 +1,15 @@
+cprint
+gymnasium
+matplotlib
+networkx
+numpy
+ortools
+pandas
+rich
+sortedcontainers
+tqdm
+tyro
+wandb
+tensorboard
+bitarray
+line_profiler
